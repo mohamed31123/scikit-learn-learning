@@ -54,7 +54,7 @@ Each flower is described by four numerical features.
 ```text
 scikit-learn-learning/
 ├── README.md
-└── sklearn_datasets_iris.ipynb
+└── sklearn.datasets.ipynb
 ```
 
 *The notebook filename shown above is an example; replace it with your actual filename if necessary.*
