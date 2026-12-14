@@ -57,14 +57,14 @@ scikit-learn-learning/
 └── sklearn.datasets.ipynb
 ```
 
-*The notebook filename shown above is an example; replace it with your actual filename if necessary.*
+
 
 ## 🚀 Getting Started
 
 ### 1. Install the required libraries
 
 ```bash
-pip install numpy scikit-learn jupyter
+%pip install numpy scikit-learn jupyter
 ```
 
 ### 2. Import the required modules
