@@ -178,5 +178,5 @@ This project is part of my ongoing journey toward becoming an AI Engineer.
 
 *Learning Machine Learning one concept at a time.*
 
-*Made By *
+*Made By*
 ## EDDINARI MED
