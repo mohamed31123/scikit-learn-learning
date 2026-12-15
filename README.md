@@ -174,6 +174,410 @@ This project is part of my ongoing journey toward becoming an AI Engineer.
 
 ---
 
+# Part 2 : 
+# Scikit-learn Learning: Datasets, Data Splitting & Preprocessing
+
+## 📌 Overview
+
+This repository documents my journey into Machine Learning using **Scikit-learn**. The goal is to understand how to load datasets, explore data, split it into training and testing sets, and prepare it before building machine-learning models.
+
+I use practical examples and Jupyter Notebooks to understand the fundamental concepts step by step.
+
+## 🎯 Learning Objectives
+
+- Load built-in datasets using `sklearn.datasets`.
+- Generate artificial datasets with `make_blobs`.
+- Understand features (`X`) and targets (`y`).
+- Explore datasets using Pandas and NumPy.
+- Visualize feature distributions with histograms.
+- Split data into training and testing sets.
+- Understand stratified sampling.
+- Learn the basics of data preprocessing and feature scaling.
+
+## 🛠️ Technologies Used
+
+- Python
+- NumPy
+- Pandas
+- Matplotlib
+- Scikit-learn
+- Jupyter Notebook
+
+---
+
+## 1. Exploring Datasets with `sklearn.datasets`
+
+Scikit-learn provides tools to load existing datasets and generate artificial datasets for experimentation.
+
+### A. The Iris Dataset
+
+The Iris dataset contains measurements of 150 flowers belonging to three species:
+
+- Setosa
+- Versicolor
+- Virginica
+
+Each flower has four numerical features.
+
+```python
+from sklearn.datasets import load_iris
+
+data = load_iris()
+
+X = data.data
+y = data.target
+
+print(X.shape)  # (150, 4)
+print(y.shape)  # (150,)
+print(data.feature_names)
+print(data.target_names)
+```
+
+**Key concepts:**
+
+- `X` contains the input features.
+- `y` contains the target labels.
+- `X.shape` gives the number of samples and features.
+- `data.feature_names` contains the feature names.
+- `data.target_names` contains the class names.
+
+### B. Generating Artificial Data with `make_blobs`
+
+`make_blobs()` generates artificial numerical data organized into clusters. It is useful for practicing clustering and classification concepts.
+
+```python
+from sklearn.datasets import make_blobs
+
+X, y = make_blobs(
+    n_samples=5000,
+    centers=5,
+    n_features=5,
+    random_state=42
+)
+
+print(X.shape)  # (5000, 5)
+print(y.shape)  # (5000,)
+```
+
+**Parameters:**
+
+- `n_samples=5000`: generate 5,000 samples.
+- `centers=5`: generate 5 clusters.
+- `n_features=5`: give every sample 5 numerical features.
+- `random_state=42`: make the generated data reproducible.
+
+The generated `X` contains the measurements, while `y` identifies the cluster assigned to each sample.
+
+**Important:** `n_features` defaults to `2`, so it must be set to `5` to create five features.
+
+### C. Loading the Breast Cancer Dataset
+
+The Breast Cancer Wisconsin dataset is a built-in dataset used for binary classification.
+
+```python
+from sklearn.datasets import load_breast_cancer
+
+df = load_breast_cancer(as_frame=True).frame
+
+print(df.head())
+print(df.shape)
+```
+
+Using `as_frame=True` returns Pandas DataFrame objects. The `.frame` attribute combines the features and target into one DataFrame.
+
+The dataset includes numerical measurements computed from cell nuclei images, and the target represents two classes: malignant and benign.
+
+---
+
+## 2. Exploring Data with Pandas
+
+Before building a model, we need to understand the structure and quality of our data.
+
+### A. Inspecting the Dataset
+
+```python
+df.info()
+```
+
+`info()` displays:
+
+- The number of rows and columns.
+- Column names and data types.
+- The number of non-null values in each column.
+- Memory usage.
+
+```python
+df.describe()
+```
+
+`describe()` provides descriptive statistics for numerical columns, including:
+
+- `count`: number of non-missing values.
+- `mean`: average.
+- `std`: standard deviation.
+- `min` and `max`: minimum and maximum.
+- `25%`, `50%`, and `75%`: quartiles.
+
+### B. Checking Missing Values
+
+```python
+df.isna().sum()
+```
+
+This counts missing values in each column.
+
+`isnull()` is an equivalent alias for `isna()` in Pandas:
+
+```python
+df.isnull().sum()
+```
+
+These commands help identify missing data, but they do not automatically fix it.
+
+### C. Visualizing Data with Histograms
+
+A histogram shows how numerical values are distributed across intervals, called bins.
+
+```python
+import matplotlib.pyplot as plt
+
+df.hist(figsize=(15, 6))
+plt.tight_layout()
+plt.show()
+```
+
+**Understanding `figsize=(15, 6)`:**
+
+- `15` represents the figure width in inches.
+- `6` represents the figure height in inches.
+
+The size applies to the overall figure containing the histograms, not to each individual histogram.
+
+A histogram can help us understand:
+
+- Where values are concentrated.
+- Whether a feature is approximately symmetric or skewed.
+- Whether values contain extreme observations.
+- Whether a feature has a narrow or wide range.
+
+Histograms are useful for exploring data before choosing preprocessing techniques. They do not, by themselves, prove that a feature contains errors or outliers.
+
+---
+
+## 3. Splitting Data with `train_test_split()`
+
+In Machine Learning, we train a model on one part of the data and evaluate it on separate data.
+
+The purpose is to estimate how well the model performs on **unseen samples**, rather than simply measuring how well it remembers the training data.
+
+### A. Training Set and Test Set
+
+```python
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.30,
+    random_state=42
+)
+```
+
+**Understanding the parameters:**
+
+- `X`: input features.
+- `y`: target labels.
+- `test_size=0.30`: allocate 30% of the samples to testing and 70% to training.
+- `random_state=42`: make the random split reproducible.
+
+**The four outputs:**
+
+| Variable | Purpose |
+|---|---|
+| `X_train` | Features used to train the model |
+| `X_test` | Features used to evaluate the model |
+| `y_train` | Target labels used during training |
+| `y_test` | True labels used to evaluate predictions |
+
+For a dataset with 1,000 samples, a 30% test size gives 700 training samples and 300 test samples.
+
+### B. Why Do We Need a Test Set?
+
+A model may perform well on the data it has already seen but poorly on new data. This is called **overfitting** when the model learns patterns that do not generalize well.
+
+A separate test set helps estimate how well the model generalizes to unseen samples.
+
+The test set should not be used to fit the model or repeatedly tune it. For more reliable model selection, we can also use cross-validation on the training data.
+
+### C. Stratified Splitting
+
+When a classification dataset contains different proportions of classes, an ordinary random split may produce slightly different class proportions in the training and test sets.
+
+`StratifiedShuffleSplit` helps preserve the class proportions approximately in each split.
+
+```python
+from sklearn.model_selection import StratifiedShuffleSplit
+
+splitter = StratifiedShuffleSplit(
+    n_splits=1,
+    test_size=0.30,
+    random_state=42
+)
+
+for train_index, test_index in splitter.split(X, y):
+    X_train = X[train_index]
+    X_test = X[test_index]
+    y_train = y[train_index]
+    y_test = y[test_index]
+```
+
+**Key parameters:**
+
+- `n_splits=1`: generate one train/test split.
+- `test_size=0.30`: reserve 30% for testing.
+- `random_state=42`: make the split reproducible.
+- `splitter.split(X, y)`: use the labels `y` to preserve class proportions.
+
+Unlike `train_test_split()`, which can perform stratification using its `stratify` argument, `StratifiedShuffleSplit` provides a reusable splitter that can generate multiple randomized splits.
+
+For many classification problems, the simpler approach is:
+
+```python
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.30,
+    stratify=y,
+    random_state=42
+)
+```
+
+---
+
+## 4. Data Preprocessing
+
+Data preprocessing means preparing data before training a machine-learning model.
+
+Real-world datasets may contain missing values, inconsistent data types, categorical variables, different measurement scales, or other data-quality problems.
+
+The appropriate preprocessing depends on the dataset and the algorithm being used.
+
+### A. StandardScaler
+
+`StandardScaler` standardizes each feature by subtracting its mean and dividing by its standard deviation.
+
+\[
+z = \frac{x-\mu}{\sigma}
+\]
+
+Where:
+
+- \(x\): original feature value.
+- \(\mu\): mean calculated from the training data.
+- \(\sigma\): standard deviation calculated from the training data.
+- \(z\): standardized value.
+
+After standardization, each feature in the training data has approximately zero mean and unit variance, assuming the feature has nonzero variance.
+
+```python
+from sklearn.preprocessing import StandardScaler
+
+scaler = StandardScaler()
+
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+```
+
+**Important:** Use `fit_transform()` on the training set and only `transform()` on the test set. This prevents information from the test set leaking into preprocessing.
+
+StandardScaler does not guarantee positive values. Standardized values can be negative, zero, or positive.
+
+### B. MinMaxScaler
+
+`MinMaxScaler` scales features to a specified range. By default, that range is between 0 and 1.
+
+\[
+X_{\text{scaled}} =
+\frac{X-X_{\min}}{X_{\max}-X_{\min}}
+\]
+
+The minimum and maximum are learned from the training data when using `fit()`.
+
+```python
+from sklearn.preprocessing import MinMaxScaler
+
+scaler = MinMaxScaler()
+
+X_train_scaled = scaler.fit_transform(X_train)
+X_test_scaled = scaler.transform(X_test)
+```
+
+**Understanding the difference:**
+
+- `StandardScaler`: centers features around zero and scales them to unit variance.
+- `MinMaxScaler`: maps the training feature range to a specified interval, by default 0 to 1.
+
+Values in new data can fall outside the default range if they are below or above the training minimum or maximum.
+
+### C. Avoiding Data Leakage
+
+Preprocessing must be fitted only on the training data.
+
+Incorrect approach:
+
+```python
+# Do not fit the scaler on all data before splitting.
+X_scaled = StandardScaler().fit_transform(X)
+```
+
+Better approach:
+
+1. Split the data into training and test sets.
+2. Fit the scaler on the training set.
+3. Transform the training and test sets using the fitted scaler.
+
+For larger projects, a Scikit-learn `Pipeline` can combine preprocessing and model training safely.
+
+---
+
+## 5. Key Takeaways
+
+Through these exercises, I learned that:
+
+- `sklearn.datasets` provides built-in and artificial datasets.
+- `make_blobs()` generates clustered artificial data.
+- Pandas helps inspect data, detect missing values, and calculate descriptive statistics.
+- Histograms reveal the distributions of numerical features.
+- `train_test_split()` separates data into training and testing sets.
+- Stratified splitting helps preserve class proportions.
+- `StandardScaler` standardizes features, while `MinMaxScaler` rescales them.
+- Preprocessing should be fitted on training data to avoid data leakage.
+
+## 🔮 Next Steps
+
+- Practice handling missing values with `SimpleImputer`.
+- Learn categorical encoding with `OneHotEncoder`.
+- Explore feature scaling using different datasets.
+- Train a classification model with `LogisticRegression`.
+- Evaluate models using accuracy, precision, recall, and F1-score.
+- Learn about cross-validation and Scikit-learn pipelines.
+
+## 📚 References
+
+- [Scikit-learn: Dataset Loading Utilities](https://scikit-learn.org/stable/datasets.html)
+- [Scikit-learn: `make_blobs`](https://scikit-learn.org/stable/modules/generated/sklearn.datasets.make_blobs.html)
+- [Scikit-learn: `train_test_split`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.train_test_split.html)
+- [Scikit-learn: `StratifiedShuffleSplit`](https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.StratifiedShuffleSplit.html)
+- [Scikit-learn: StandardScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.StandardScaler.html)
+- [Scikit-learn: MinMaxScaler](https://scikit-learn.org/stable/modules/generated/sklearn.preprocessing.MinMaxScaler.html)
+- [Pandas: DataFrame.hist](https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.hist.html)
+
+---
+
+**Status:** Learning in progress 🚀
+
+*Learning Machine Learning one concept at a time.*
+
 **Status:** Learning in progress 🚀
 
 *Learning Machine Learning one concept at a time.*
