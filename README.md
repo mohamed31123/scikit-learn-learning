@@ -379,7 +379,7 @@ from sklearn.model_selection import train_test_split
 X_train, X_test, y_train, y_test = train_test_split(
     X,
     y,
-    test_size=0.30,
+    test_size=0.20,
     random_state=42
 )
 ```
@@ -388,7 +388,7 @@ X_train, X_test, y_train, y_test = train_test_split(
 
 - `X`: input features.
 - `y`: target labels.
-- `test_size=0.30`: allocate 30% of the samples to testing and 70% to training.
+- `test_size=0.20`: allocate 20% of the samples to testing and 70% to training.
 - `random_state=42`: make the random split reproducible.
 
 **The four outputs:**
@@ -421,7 +421,7 @@ from sklearn.model_selection import StratifiedShuffleSplit
 
 splitter = StratifiedShuffleSplit(
     n_splits=1,
-    test_size=0.30,
+    test_size=0.20,
     random_state=42
 )
 
@@ -435,7 +435,7 @@ for train_index, test_index in splitter.split(X, y):
 **Key parameters:**
 
 - `n_splits=1`: generate one train/test split.
-- `test_size=0.30`: reserve 30% for testing.
+- `test_size=0.20`: reserve 20% for testing.
 - `random_state=42`: make the split reproducible.
 - `splitter.split(X, y)`: use the labels `y` to preserve class proportions.
 
