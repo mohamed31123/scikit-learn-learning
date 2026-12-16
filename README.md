@@ -48,6 +48,7 @@ Each flower is described by four numerical features.
 - NumPy
 - Scikit-learn
 - Jupyter Notebook
+- pandas
 
 ## 📂 Project Structure
 
